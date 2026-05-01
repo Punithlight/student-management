@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Students - SMS{% endblock %}
+{% block page_title %}All Students{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center"
+       style="background:linear-gradient(135deg,#4f46e5,#7c3aed);">
+    <h6 class="mb-0 text-white fw-semibold"><i class="bi bi-people-fill me-2"></i>Students List</h6>
+    <a href="{% url 'student_add' %}" class="btn btn-light btn-sm fw-semibold">
+      <i class="bi bi-plus-lg me-1"></i>Add Student
+    </a>
+  </div>
+  <div class="card-body">
+    <!-- SEARCH -->
+    <form method="GET" class="mb-3">
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" class="form-control" placeholder="Search by name, roll number or department..."
+               value="{{ query }}">
+        <button class="btn btn-primary" type="submit">Search</button>
+        {% if query %}
+          <a href="{% url 'student_list' %}" class="btn btn-outline-secondary">Clear</a>
+        {% endif %}
+      </div>
+    </form>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Roll No</th>
+            <th>Name</th>
+            <th>Department</th>
+            <th>Phone</th>
+            <th>Gender</th>
+            <th class="text-center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+          <tr>
+            <td class="text-muted small">{{ forloop.counter }}</td>
+            <td><span class="badge bg-primary">{{ student.roll_number }}</span></td>
+            <td>
+              <div class="d-flex align-items-center gap-2">
+                {% if student.photo %}
+                  <img src="{{ student.photo.url }}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" alt="">
+                {% else %}
+                  <div style="width:36px;height:36px;border-radius:50%;background:#e0e7ff;
+                              display:flex;align-items:center;justify-content:center;
+                              font-weight:600;color:#4f46e5;">
+                    {{ student.name|first|upper }}
+                  </div>
+                {% endif %}
+                <span class="fw-medium">{{ student.name }}</span>
+              </div>
+            </td>
+            <td>{{ student.department }}</td>
+            <td>{{ student.phone }}</td>
+            <td>
+              <span class="badge rounded-pill
+                {% if student.gender == 'Male' %}bg-info text-dark
+                {% elif student.gender == 'Female' %}bg-pink
+                {% else %}bg-secondary{% endif %}">
+                {{ student.gender }}
+              </span>
+            </td>
+            <td class="text-center">
+              <a href="{% url 'student_detail' student.pk %}" class="btn btn-sm btn-outline-primary me-1" title="View">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a href="{% url 'student_edit' student.pk %}" class="btn btn-sm btn-outline-warning me-1" title="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <a href="{% url 'student_delete' student.pk %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                <i class="bi bi-trash"></i>
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="7" class="text-center py-5 text-muted">
+              <i class="bi bi-people fs-1 d-block mb-2"></i>
+              No students found. <a href="{% url 'student_add' %}">Add one now!</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="text-muted small mt-2">Total: {{ students|length }} student(s)</div>
+  </div>
+</div>
+{% endblock %}

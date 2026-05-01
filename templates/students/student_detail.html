@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}{{ student.name }} - SMS{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- PROFILE CARD -->
+  <div class="col-md-4">
+    <div class="card text-center">
+      <div class="card-body p-4">
+        {% if student.photo %}
+          <img src="{{ student.photo.url }}"
+               style="width:100px;height:100px;border-radius:50%;object-fit:cover;border:4px solid #e0e7ff;"
+               alt="{{ student.name }}">
+        {% else %}
+          <div style="width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#7c3aed);
+                      display:flex;align-items:center;justify-content:center;margin:0 auto;
+                      font-size:2.5rem;font-weight:700;color:#fff;">
+            {{ student.name|first|upper }}
+          </div>
+        {% endif %}
+        <h5 class="mt-3 mb-1 fw-bold">{{ student.name }}</h5>
+        <span class="badge bg-primary mb-3">{{ student.roll_number }}</span>
+        <div class="text-muted small mb-1"><i class="bi bi-building me-1"></i>{{ student.department }}</div>
+        <div class="text-muted small mb-1"><i class="bi bi-envelope me-1"></i>{{ student.email }}</div>
+        <div class="text-muted small mb-3"><i class="bi bi-phone me-1"></i>{{ student.phone }}</div>
+        <div class="d-flex gap-2 justify-content-center">
+          <a href="{% url 'student_edit' student.pk %}" class="btn btn-warning btn-sm text-white">
+            <i class="bi bi-pencil me-1"></i>Edit
+          </a>
+          <a href="{% url 'student_delete' student.pk %}" class="btn btn-danger btn-sm">
+            <i class="bi bi-trash me-1"></i>Delete
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTENDANCE SUMMARY -->
+    <div class="card mt-3">
+      <div class="card-header" style="background:linear-gradient(135deg,#059669,#10b981);">
+        <h6 class="mb-0 text-white fw-semibold"><i class="bi bi-calendar-check me-2"></i>Attendance</h6>
+      </div>
+      <div class="card-body text-center">
+        <div style="font-size:2.5rem;font-weight:700;color:
+          {% if attendance_percent >= 75 %}#16a34a{% elif attendance_percent >= 50 %}#d97706{% else %}#dc2626{% endif %};">
+          {{ attendance_percent }}%
+        </div>
+        <div class="text-muted small">{{ present_days }} present / {{ total_days }} total days</div>
+        <div class="progress mt-2" style="height:8px;">
+          <div class="progress-bar
+            {% if attendance_percent >= 75 %}bg-success{% elif attendance_percent >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+            style="width:{{ attendance_percent }}%"></div>
+        </div>
+        <a href="{% url 'mark_add' student.pk %}" class="btn btn-sm btn-outline-primary mt-3 w-100">
+          <i class="bi bi-plus me-1"></i>Add Marks
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- DETAILS + MARKS -->
+  <div class="col-md-8">
+    <!-- INFO -->
+    <div class="card mb-4">
+      <div class="card-header" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);">
+        <h6 class="mb-0 text-white fw-semibold"><i class="bi bi-info-circle me-2"></i>Student Information</h6>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="text-muted small">Gender</div>
+            <div class="fw-medium">{{ student.gender }}</div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small">Date of Birth</div>
+            <div class="fw-medium">{{ student.date_of_birth }}</div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small">Enrolled Date</div>
+            <div class="fw-medium">{{ student.enrolled_date }}</div>
+          </div>
+          <div class="col-6">
+            <div class="text-muted small">Department</div>
+            <div class="fw-medium">{{ student.department }}</div>
+          </div>
+          {% if student.address %}
+          <div class="col-12">
+            <div class="text-muted small">Address</div>
+            <div class="fw-medium">{{ student.address }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- MARKS TABLE -->
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center"
+           style="background:linear-gradient(135deg,#d97706,#f59e0b);">
+        <h6 class="mb-0 text-white fw-semibold"><i class="bi bi-bar-chart me-2"></i>Marks</h6>
+        <a href="{% url 'mark_add' student.pk %}" class="btn btn-light btn-sm">
+          <i class="bi bi-plus-lg me-1"></i>Add
+        </a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Subject</th>
+                <th>Marks</th>
+                <th>Percentage</th>
+                <th>Grade</th>
+                <th>Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for mark in marks %}
+              <tr>
+                <td class="fw-medium">{{ mark.subject }}</td>
+                <td>{{ mark.marks_obtained }}/{{ mark.total_marks }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height:6px;">
+                      <div class="progress-bar
+                        {% if mark.percentage >= 75 %}bg-success
+                        {% elif mark.percentage >= 50 %}bg-warning
+                        {% else %}bg-danger{% endif %}"
+                        style="width:{{ mark.percentage }}%"></div>
+                    </div>
+                    <span class="small">{{ mark.percentage }}%</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge
+                    {% if mark.grade == 'A+' or mark.grade == 'A' %}bg-success
+                    {% elif mark.grade == 'B' %}bg-primary
+                    {% elif mark.grade == 'C' %}bg-info text-dark
+                    {% elif mark.grade == 'D' %}bg-warning text-dark
+                    {% else %}bg-danger{% endif %}">
+                    {{ mark.grade }}
+                  </span>
+                </td>
+                <td class="text-muted small">{{ mark.exam_date }}</td>
+                <td>
+                  <a href="{% url 'mark_delete' mark.pk %}"
+                     onclick="return confirm('Delete this mark?')"
+                     class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-3">No marks added yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

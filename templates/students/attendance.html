@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}Attendance - SMS{% endblock %}
+{% block page_title %}Mark Attendance{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center"
+       style="background:linear-gradient(135deg,#059669,#10b981);">
+    <h6 class="mb-0 text-white fw-semibold">
+      <i class="bi bi-calendar-check-fill me-2"></i>Attendance — {{ selected_date }}
+    </h6>
+    <!-- Date picker -->
+    <form method="GET" class="d-flex gap-2">
+      <input type="date" name="date" class="form-control form-control-sm"
+             value="{{ selected_date }}" style="width:160px;">
+      <button class="btn btn-light btn-sm">Go</button>
+    </form>
+  </div>
+  <div class="card-body">
+    {% if students %}
+    <form method="POST">
+      {% csrf_token %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Roll No</th>
+              <th>Name</th>
+              <th>Department</th>
+              <th class="text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for student in students %}
+            <tr>
+              <td class="text-muted small">{{ forloop.counter }}</td>
+              <td><span class="badge bg-primary">{{ student.roll_number }}</span></td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  {% if student.photo %}
+                    <img src="{{ student.photo.url }}"
+                         style="width:32px;height:32px;border-radius:50%;object-fit:cover;" alt="">
+                  {% else %}
+                    <div style="width:32px;height:32px;border-radius:50%;background:#e0e7ff;
+                                display:flex;align-items:center;justify-content:center;
+                                font-weight:600;color:#4f46e5;font-size:0.85rem;">
+                      {{ student.name|first|upper }}
+                    </div>
+                  {% endif %}
+                  {{ student.name }}
+                </div>
+              </td>
+              <td class="text-muted small">{{ student.department }}</td>
+              <td class="text-center">
+                <div class="d-flex justify-content-center gap-3">
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio"
+                           name="status_{{ student.id }}" value="Present"
+                           id="present_{{ student.id }}"
+                           {% if existing|default_if_none:'' %}
+                             {% if existing|dictsort:student.id %}{% endif %}
+                           {% endif %}
+                           {% if existing.student.id == student.id %}checked{% endif %}>
+                    <label class="form-check-label text-success fw-medium" for="present_{{ student.id }}">
+                      Present
+                    </label>
+                  </div>
+                  <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio"
+                           name="status_{{ student.id }}" value="Absent"
+                           id="absent_{{ student.id }}">
+                    <label class="form-check-label text-danger fw-medium" for="absent_{{ student.id }}">
+                      Absent
+                    </label>
+                  </div>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- MARK ALL BUTTONS -->
+      <div class="d-flex gap-2 mb-3">
+        <button type="button" class="btn btn-sm btn-outline-success" onclick="markAll('Present')">
+          <i class="bi bi-check-all me-1"></i>Mark All Present
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-danger" onclick="markAll('Absent')">
+          <i class="bi bi-x-lg me-1"></i>Mark All Absent
+        </button>
+      </div>
+
+      <button type="submit" class="btn text-white fw-semibold px-4"
+              style="background:linear-gradient(135deg,#059669,#10b981);">
+        <i class="bi bi-save me-2"></i>Save Attendance
+      </button>
+    </form>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-people fs-1 d-block mb-2"></i>
+      No students found. <a href="{% url 'student_add' %}">Add students first.</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% block extra_js %}
+<script>
+function markAll(status) {
+  document.querySelectorAll(`input[value="${status}"]`).forEach(r => r.checked = true);
+}
+
+// Pre-fill existing attendance
+const existing = {{ existing|safe }};
+Object.entries(existing).forEach(([studentId, status]) => {
+  const radio = document.querySelector(`input[name="status_${studentId}"][value="${status}"]`);
+  if (radio) radio.checked = true;
+});
+</script>
+{% endblock %}
+{% endblock %}

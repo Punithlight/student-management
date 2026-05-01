@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Marks - SMS{% endblock %}
+{% block page_title %}Marks{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- SELECT STUDENT -->
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header" style="background:linear-gradient(135deg,#d97706,#f59e0b);">
+        <h6 class="mb-0 text-white fw-semibold"><i class="bi bi-person-lines-fill me-2"></i>Select Student</h6>
+      </div>
+      <div class="card-body">
+        <form method="GET">
+          <select name="student" class="form-select mb-3" onchange="this.form.submit()">
+            <option value="">-- Choose Student --</option>
+            {% for s in students %}
+            <option value="{{ s.pk }}" {% if selected_student.pk == s.pk %}selected{% endif %}>
+              {{ s.roll_number }} - {{ s.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </form>
+        {% if selected_student %}
+        <div class="text-center mt-2">
+          <a href="{% url 'mark_add' selected_student.pk %}" class="btn w-100 text-white"
+             style="background:linear-gradient(135deg,#d97706,#f59e0b);">
+            <i class="bi bi-plus-lg me-2"></i>Add Marks
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- MARKS TABLE -->
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);">
+        <h6 class="mb-0 text-white fw-semibold">
+          <i class="bi bi-bar-chart-fill me-2"></i>
+          {% if selected_student %}{{ selected_student.name }}'s Marks{% else %}Marks Report{% endif %}
+        </h6>
+      </div>
+      <div class="card-body p-0">
+        {% if selected_student %}
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Subject</th>
+                <th>Marks</th>
+                <th>Percentage</th>
+                <th>Grade</th>
+                <th>Exam Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for mark in marks %}
+              <tr>
+                <td class="fw-medium">{{ mark.subject }}</td>
+                <td>{{ mark.marks_obtained }}/{{ mark.total_marks }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height:6px;min-width:60px;">
+                      <div class="progress-bar
+                        {% if mark.percentage >= 75 %}bg-success
+                        {% elif mark.percentage >= 50 %}bg-warning
+                        {% else %}bg-danger{% endif %}"
+                        style="width:{{ mark.percentage }}%"></div>
+                    </div>
+                    <span class="small fw-medium">{{ mark.percentage }}%</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge
+                    {% if mark.grade == 'A+' or mark.grade == 'A' %}bg-success
+                    {% elif mark.grade == 'B' %}bg-primary
+                    {% elif mark.grade == 'C' %}bg-info text-dark
+                    {% elif mark.grade == 'D' %}bg-warning text-dark
+                    {% else %}bg-danger{% endif %}">
+                    {{ mark.grade }}
+                  </span>
+                </td>
+                <td class="text-muted small">{{ mark.exam_date }}</td>
+                <td>
+                  <a href="{% url 'mark_delete' mark.pk %}"
+                     onclick="return confirm('Delete this mark?')"
+                     class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-4">No marks added yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-bar-chart fs-1 d-block mb-2"></i>
+          Select a student to view their marks.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
